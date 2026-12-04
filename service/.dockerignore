@@ -1,0 +1,14 @@
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.pyc
+tmp
+tests
+docs
+data
+.env
+.env.example
+AGENTS.md
+HANDOVER.md

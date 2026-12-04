@@ -1,0 +1,38 @@
+name: tdmc-labs
+
+# Two independent containers:
+#   service - FastAPI ingestion service (port 8000)
+#   web     - Next.js front-end (port 3000)
+# Run from the repository root: docker compose up --build
+
+services:
+  service:
+    build:
+      context: ./service
+    image: tdmc-labs-service:local
+    env_file:
+      - ./service/.env
+    ports:
+      - "${SERVICE_PORT:-8000}:8000"
+    volumes:
+      - ./data:/app/data:ro
+      - service-uploads:/app/tmp
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_SERVICE_API_BASE_URL: ${NEXT_PUBLIC_SERVICE_API_BASE_URL:-http://localhost:8000}
+    image: tdmc-labs-web:local
+    environment:
+      NEXT_PUBLIC_SERVICE_API_BASE_URL: ${NEXT_PUBLIC_SERVICE_API_BASE_URL:-http://localhost:8000}
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      service:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  service-uploads:
