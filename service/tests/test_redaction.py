@@ -7,11 +7,34 @@ from fastapi.testclient import TestClient
 from tdmc_labs.redaction import redact_json, redact_text
 
 
-def test_presidio_redacts_free_form_names() -> None:
-    redacted = redact_text("Patient Harley Dangan visited the clinic.")
-    assert "Harley" not in redacted
-    assert "Dangan" not in redacted
-    assert "visited the clinic." in redacted
+def test_presidio_redacts_contact_identifiers() -> None:
+    redacted = redact_text("Email harley.dangan@example.com for results.")
+    assert "harley.dangan@example.com" not in redacted
+    assert "*" in redacted
+
+
+def test_medicine_and_test_names_are_not_masked() -> None:
+    """Clinical labels must survive redaction (NER confuses them with people)."""
+    payload = {
+        "records": [
+            {"name": "Cont Losartan", "result_value": "50 mg"},
+            {"name": "CBC - COMPLETE BLOOD COUNT"},
+            {"name": "AMLODIPINE 10 mg TABLET"},
+        ]
+    }
+    redacted = redact_json(payload)
+    assert [record["name"] for record in redacted["records"]] == [
+        "Cont Losartan",
+        "CBC - COMPLETE BLOOD COUNT",
+        "AMLODIPINE 10 mg TABLET",
+    ]
+    assert redacted["records"][0]["result_value"] == "50 mg"
+
+
+def test_note_context_does_not_mask_medicines() -> None:
+    note = "Hypertension maintained on Cont Losartan 50 mg daily."
+    redacted = redact_text(note)
+    assert "Losartan" in redacted
 
 
 def test_forced_keys_cover_all_caps_names() -> None:

@@ -242,6 +242,7 @@ def extract(path: Path) -> ExtractionResult:
                 result_date=_parse_date(record.get("result_date")),
                 registry_number=record.get("registry_number") or None,
                 patient_id=record.get("patient_id") or None,
+                confidence=1.0,  # deterministic parse: values are verbatim from source
             )
             patients[key] = patient
             order.append(key)
@@ -288,6 +289,7 @@ def extract(path: Path) -> ExtractionResult:
                     reference_high=reference_high,
                     record_type=infer_record_type(item_code, test_code, panel_name),
                     row_index=row_index,
+                    confidence=1.0,
                 )
                 analytes[analyte_key] = analyte
                 panel["analytes"].append(analyte)
@@ -335,6 +337,7 @@ def extract(path: Path) -> ExtractionResult:
                     result_value=result,
                     record_type=infer_record_type(panel["code"], None, panel["name"]),
                     remarks=remarks,
+                    confidence=1.0,
                 )
             )
 

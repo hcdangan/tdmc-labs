@@ -25,7 +25,20 @@ def _record_to_carespan(record) -> CareSpanRecord:  # noqa: ANN001 - ExtractedRe
         citation=record.citation,
         page_number=record.page_number,
         bbox=list(record.bbox) if record.bbox else None,
+        confidence=record.confidence,
     )
+
+
+def _patient_confidence(patient: ExtractedPatient) -> float | None:
+    """Fall back to the mean record confidence for the demographic block."""
+    if patient.confidence is not None:
+        return patient.confidence
+    values = [
+        record.confidence for record in patient.records if record.confidence is not None
+    ]
+    if not values:
+        return None
+    return round(sum(values) / len(values), 3)
 
 
 def _patient_to_carespan(patient: ExtractedPatient) -> CareSpanPatient:
@@ -49,6 +62,7 @@ def _patient_to_carespan(patient: ExtractedPatient) -> CareSpanPatient:
         citation=patient.citation,
         page_number=patient.page_number,
         bbox=list(patient.bbox) if patient.bbox else None,
+        confidence=_patient_confidence(patient),
     )
 
 

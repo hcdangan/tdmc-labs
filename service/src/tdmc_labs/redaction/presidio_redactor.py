@@ -46,11 +46,12 @@ DEFAULT_SENSITIVE_KEYS = frozenset(
     }
 )
 
-# spaCy's small model over-triggers ORGANIZATION/CARDINAL on short clinical
-# labels, so only strong personal identifiers are honoured here.
+# Only high-precision identifiers are honoured. spaCy's small NER model
+# mislabels clinical content (medicine names, test panels) as PERSON/ORG/LOC,
+# and renders ALL-CAPS patient names unreliably — so person names are
+# force-redacted by key instead (see DEFAULT_SENSITIVE_KEYS).
 ALLOWED_ENTITIES = frozenset(
     {
-        "PERSON",
         "PHILHEALTH_PIN",
         "PHONE_NUMBER",
         "EMAIL_ADDRESS",
@@ -59,8 +60,6 @@ ALLOWED_ENTITIES = frozenset(
         "IP_ADDRESS",
         "US_SSN",
         "US_PASSPORT",
-        "US_DRIVER_LICENSE",
-        "MEDICAL_LICENSE",
         "DATE_TIME",
     }
 )

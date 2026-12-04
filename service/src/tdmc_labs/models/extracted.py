@@ -32,6 +32,7 @@ class ExtractedRecord(BaseModel):
     citation: str | None = None
     page_number: int | None = None
     bbox: list[float] | None = None  # normalized [x0, y0, x1, y1], top-left origin
+    confidence: float | None = None  # 0..1 certainty that this value is faithful
 
 
 class ExtractedPatient(BaseModel):
@@ -55,6 +56,7 @@ class ExtractedPatient(BaseModel):
     citation: str | None = None
     page_number: int | None = None
     bbox: list[float] | None = None
+    confidence: float | None = None
 
 
 class ExtractionResult(BaseModel):

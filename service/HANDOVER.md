@@ -36,6 +36,8 @@ Progress tracker for the ingestion service. Overarching status:
 - Health/readiness endpoints, domain error mapping, CORS.
 - Free-form text input via `POST /api/v1/ingest/text`, routed through a dedicated
   `read_text` node into the same structure/CareSpan/FHIR flow.
+- Per-value confidence (0–1) threaded from the extraction prompt through the
+  CareSpan projection; deterministic CSV values are 1.0. Swagger UI at `/docs`.
 - Source traceability: citations from the LLM plus normalized bounding boxes and
   page previews derived from Docling's own OCR cells (`locate_fields`).
 - Display redaction endpoint (`POST /api/v1/redact`) using Microsoft Presidio

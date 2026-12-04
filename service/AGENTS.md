@@ -28,6 +28,9 @@ uv run pytest
 uv run ruff check .
 ```
 
+Interactive API docs (Swagger UI) are served at `/docs`; ReDoc at `/redoc` and
+the raw schema at `/openapi.json`. See `../docs/API.md`.
+
 Docker: see `../docker-compose.yml` (service container).
 
 ## 3. Layout

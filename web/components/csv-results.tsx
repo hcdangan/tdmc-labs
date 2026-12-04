@@ -1,4 +1,5 @@
 import type { IngestResponse } from "@/lib/api";
+import ConfidenceChip from "./confidence-chip";
 
 const PATIENT_ROWS: Array<{ key: string; label: string }> = [
   { key: "fname", label: "First name" },
@@ -50,6 +51,7 @@ export default function CsvResults({ response }: { response: IngestResponse }) {
                 <tr>
                   <th>Field</th>
                   <th>Value</th>
+                  <th>Confidence</th>
                 </tr>
               </thead>
               <tbody>
@@ -57,6 +59,9 @@ export default function CsvResults({ response }: { response: IngestResponse }) {
                   <tr key={key}>
                     <th>{label}</th>
                     <td>{cell((patient as unknown as Record<string, unknown>)[key])}</td>
+                    <td>
+                      <ConfidenceChip value={patient.confidence} />
+                    </td>
                   </tr>
                 ))}
                 {patient.records.map((record, recordIndex) => (
@@ -81,12 +86,15 @@ function RecordRows({
   return (
     <>
       <tr>
-        <th colSpan={2}>Record {index + 1}</th>
+        <th colSpan={3}>Record {index + 1}</th>
       </tr>
       {RECORD_ROWS.map(({ key, label }) => (
         <tr key={`${index}-${key}`}>
           <th>{label}</th>
           <td>{cell((record as unknown as Record<string, unknown>)[key])}</td>
+          <td>
+            <ConfidenceChip value={record.confidence} />
+          </td>
         </tr>
       ))}
     </>

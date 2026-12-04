@@ -20,7 +20,8 @@ ENV PATH="/app/.venv/bin:$PATH" \
     UV_NO_SYNC=1
 RUN useradd --create-home appuser \
     && mkdir -p /app/tmp/uploads /app/data \
-    && chown -R appuser:appuser /app
+    && chown -R appuser:appuser /app/src /app/tmp /app/data \
+    && chmod -R a+rX /app/.venv
 USER appuser
 EXPOSE 8000
 

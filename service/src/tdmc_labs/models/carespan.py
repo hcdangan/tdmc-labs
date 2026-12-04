@@ -29,6 +29,7 @@ class CareSpanRecord(BaseModel):
     citation: str | None = None
     page_number: int | None = None
     bbox: list[float] | None = None
+    confidence: float | None = None
 
 
 class CareSpanPatient(BaseModel):
@@ -50,6 +51,7 @@ class CareSpanPatient(BaseModel):
     citation: str | None = None
     page_number: int | None = None
     bbox: list[float] | None = None
+    confidence: float | None = None
 
 
 class CareSpanPayload(BaseModel):

@@ -25,6 +25,12 @@ real CareTech site and end-to-end browser testing.
     clicking a value pans/scrolls to the matching rectangle and highlights it.
   - Freeform → read-only source text; citations highlighted on selection.
 - Judge banner: verdict, confidence %, auto-accept / human-check badge, model.
+- Scan progress indicator (spinner + indeterminate bar + stage messages) on both
+  input pages.
+- Per-value confidence chips, colour-coded (green ≥95, yellow ≥90, orange ≥80,
+  red <80), in the CSV tables and beside every document/text field.
+- Document highlights are opt-in: no boxes until a value is clicked, then only
+  that field's rectangle is shown (with zoom controls).
 - Warnings panel, empty-session state, error alerts, loading states.
 - `lib/api.ts` types cover pages/previews/citations/bboxes; `session-store.ts`
   keeps the uploaded Blob in memory between routes.

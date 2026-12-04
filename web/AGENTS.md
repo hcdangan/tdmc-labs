@@ -39,6 +39,8 @@ components/
 ├── site-header.tsx     Logo + nav (client: usePathname)
 ├── site-footer.tsx
 ├── judge-banner.tsx    Verdict/confidence/human-review badge
+├── scan-progress.tsx   Spinner + indeterminate bar while scanning
+├── confidence-chip.tsx Per-value, colour-coded confidence badge
 ├── field-list.tsx      Clickable key/value rows
 ├── csv-results.tsx     Tables of parsed fields
 ├── document-results.tsx  Page preview + bbox overlays + pan-to-field
@@ -47,7 +49,9 @@ components/
 lib/
 ├── api.ts              Typed service client (ingest, text, redact)
 ├── session-store.ts    In-memory handoff of response + source file/text
-└── fields.ts           Builds highlightable field refs from the response
+├── fields.ts           Builds highlightable field refs from the response
+└── confidence.ts       Percentage + colour thresholds (>=95 green, >=90
+                        yellow, >=80 orange, <80 red)
 public/images/          Site imagery (/images/*)
 ```
 
@@ -60,8 +64,11 @@ public/images/          Site imagery (/images/*)
 - Results are handed to `/results` via the in-memory `session-store` keyed by
   `request_id`; a reload means scanning again (files are too large for
   localStorage).
-- Highlight coordinates come from the service as normalized `[x0,y0,x1,y1]`;
-  render them as percentage-based overlays so they scale with any image size.
+- Every displayed value carries its per-value confidence chip; never suppress
+  the chip to make a page look cleaner.
+- Highlight rectangles on scanned pages are opt-in: none are drawn until the
+  user clicks a value. Coordinates arrive as normalized `[x0,y0,x1,y1]` and are
+  rendered as percentage-based overlays so they scale with any image size.
 - Keep interactions keyboard-accessible (field rows are buttons).
 
 ## 5. Definition of done

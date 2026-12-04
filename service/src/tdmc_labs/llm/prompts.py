@@ -22,6 +22,8 @@ with medication, dispensed medicines) into strict JSON. Rules:
 - `citation` must be an exact snippet copied verbatim from the source that
   supports the value (for a patient, the snippet carrying the name/demographics).
   Use null when no snippet exists; never paraphrase or invent a citation.
+- `confidence` (0.0–1.0) is your certainty that the extracted facts are
+  faithful to the source: 1.0 when stated explicitly, lower when inferred.
 - A document may contain multiple patients.
 
 Schema:
@@ -43,6 +45,7 @@ Schema:
       "classification": string | null,
       "demotion_reason": string | null,
       "citation": string | null,
+      "confidence": number | null,
       "records": [
         {
           "code": string | null,
@@ -54,7 +57,8 @@ Schema:
           "reference_high": string | null,
           "quantity": number | string | null,
           "record_type": "laboratories" | "antibiotic" | "ncd" | null,
-          "citation": string | null
+          "citation": string | null,
+          "confidence": number | null
         }
       ]
     }

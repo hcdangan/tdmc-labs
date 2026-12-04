@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import ScanProgress from "@/components/scan-progress";
 import { ingestFile, ServiceError } from "@/lib/api";
 import { saveSession } from "@/lib/session-store";
 
@@ -28,6 +29,7 @@ export default function UploadPage() {
   const [error, setError] = useState<string | null>(null);
 
   async function submit(selected: File) {
+    if (busy) return;
     const problem = validate(selected);
     if (problem) {
       setError(problem);
@@ -96,7 +98,7 @@ export default function UploadPage() {
         <p className="hint">Supported formats: CSV, PDF, PNG, JPG/JPEG, BMP · max 25 MB</p>
 
         {error ? <div className="alert">{error}</div> : null}
-        {busy ? <div className="hint">Scanning… this can take a minute for images.</div> : null}
+        {busy ? <ScanProgress /> : null}
       </section>
     </div>
   );

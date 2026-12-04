@@ -42,6 +42,10 @@ Progress tracker for the whole platform. Project-level detail:
 - Both images build and the full stack runs (`docker compose up -d`): service
   healthy on :8000, web on :3000; smoke-tested through the containers
   (health, Presidio redaction, logo, freeform ingestion).
+- API documentation: Swagger UI at `/docs`, ReDoc at `/redoc`, schema at
+  `/openapi.json` (details in `docs/API.md`).
+- Container/secret setup instructions live in the root `README.md`
+  ("Running the containers"); `LICENSE` records CareTech Digital ownership.
 - Docker Desktop's WSL data disk was relocated to `D:\DockerData` (junction at
   the original path plus `DataFolder` setting) after C: ran out of space.
 - The web app type-checks and builds locally (`npm run typecheck`, `npm run build`).

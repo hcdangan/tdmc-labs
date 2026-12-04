@@ -39,6 +39,10 @@ Never move or delete another project's files without updating its docs.
    stay `null` and are expected.
 5. **Do not fabricate data.** Extraction outputs must be traceable to the source
    document. If a value is unknown, emit `null` and let the judge flag it.
+6. **Proprietary work product.** All code, docs and designs are the
+   intellectual property of CareTech Digital, authored by Harley Dangan. See
+   [`LICENSE`](LICENSE); nothing leaves the organisation without written
+   approval.
 
 ## 4. Standard commands
 

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+import ScanProgress from "@/components/scan-progress";
 import { ingestText, ServiceError } from "@/lib/api";
 import { saveSession } from "@/lib/session-store";
 
@@ -14,6 +15,7 @@ export default function FreeformPage() {
   const [error, setError] = useState<string | null>(null);
 
   async function submit() {
+    if (busy) return;
     if (!text.trim()) {
       setError("Please enter some clinical text before scanning.");
       return;
@@ -62,6 +64,7 @@ export default function FreeformPage() {
         </button>
 
         {error ? <div className="alert">{error}</div> : null}
+        {busy ? <ScanProgress /> : null}
       </section>
     </div>
   );

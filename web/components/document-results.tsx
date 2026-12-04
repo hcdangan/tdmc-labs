@@ -27,22 +27,13 @@ export default function DocumentResults({
 
   const page = pages[pageIndex];
 
+  // Highlights are opt-in: nothing is boxed until the user picks a value.
   const pageBoxes = useMemo(() => {
-    if (!page) return [] as Array<{ id: string; bbox: number[] }>;
-    const boxes: Array<{ id: string; bbox: number[] }> = [];
-    groups.forEach((group) =>
-      group.fields.forEach((field) => {
-        if (
-          field.bbox &&
-          field.page_number === page.page_number &&
-          field.id !== undefined
-        ) {
-          boxes.push({ id: field.id, bbox: field.bbox });
-        }
-      }),
-    );
-    return boxes;
-  }, [groups, page]);
+    if (!selectedId || !page) return [] as Array<{ id: string; bbox: number[] }>;
+    const field = fieldsById.get(selectedId);
+    if (!field?.bbox || field.page_number !== page.page_number) return [];
+    return [{ id: field.id, bbox: field.bbox }];
+  }, [selectedId, page, fieldsById]);
 
   function select(fieldId: string) {
     const field = fieldsById.get(fieldId);
@@ -76,7 +67,7 @@ export default function DocumentResults({
     <div className="results-split">
       <section className="canvas-pane" aria-label="Source document">
         <div className="canvas-pane__bar">
-          <span>Source preview</span>
+          <span>{selectedId ? "Source preview · field located" : "Source preview"}</span>
           <span className="hint">
             {pages.length > 0
               ? `Page ${pageIndex + 1} of ${pages.length}`

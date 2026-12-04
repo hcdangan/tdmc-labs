@@ -1,6 +1,7 @@
 "use client";
 
 import type { PatientFields } from "@/lib/fields";
+import ConfidenceChip from "./confidence-chip";
 
 export default function FieldList({
   groups,
@@ -27,7 +28,9 @@ export default function FieldList({
               data-field-id={field.id}
             >
               <span className="field-row__key">{field.key}</span>
-              <span className="field-row__value">{field.value}</span>
+              <span className="field-row__value">
+                {field.value} <ConfidenceChip value={field.confidence} />
+              </span>
             </button>
           ))}
         </div>

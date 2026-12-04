@@ -19,13 +19,46 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     configure_logging(settings.log_level)
 
     application = FastAPI(
-        title=settings.app_name,
+        title="CareTech Digital Laboratory Document Scanner — API",
         version=__version__,
         description=(
-            "Ingests CSV/PDF/image lab-result documents, extracts structured "
-            "records with an LLM, judges accuracy, and returns FHIR R4 plus a "
-            "CareSpan DB Service API projection."
+            "Ingests CSV/PDF/image lab-result documents or free-form clinical "
+            "text, extracts structured records with an LLM, judges extraction "
+            "accuracy, and returns FHIR R4 plus a CareSpan DB Service API "
+            "projection. Display redaction is available via /api/v1/redact."
         ),
+        contact={
+            "name": "Harley Dangan",
+            "email": "harley.dangan@caretech.asia",
+        },
+        license_info={
+            "name": "Proprietary — CareTech Digital",
+            "url": "https://www.caretech.com.ph",
+        },
+        openapi_tags=[
+            {
+                "name": "health",
+                "description": "Liveness and readiness probes.",
+            },
+            {
+                "name": "ingest",
+                "description": (
+                    "Document/text ingestion. Returns FHIR R4 + CareSpan views, "
+                    "per-value confidence, citations and source coordinates."
+                ),
+            },
+            {
+                "name": "redact",
+                "description": (
+                    "Display-only PII redaction (Microsoft Presidio → asterisks)."
+                ),
+            },
+        ],
+        swagger_ui_parameters={
+            "docExpansion": "none",
+            "persistAuthorization": True,
+            "displayRequestDuration": True,
+        },
     )
     application.state.settings = settings
 

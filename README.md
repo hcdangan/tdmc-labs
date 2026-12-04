@@ -29,18 +29,51 @@ extraction accuracy, and emits:
 Each sub-project maintains its own `AGENTS.md` and `HANDOVER.md`. The root
 documents cover cross-cutting concerns only.
 
-## Quick start (Docker — recommended)
+## Running the containers
+
+The stack runs two independent containers (service + web) via the root
+`docker-compose.yml`.
+
+### 1. Set up the secrets (required)
+
+LLM credentials are **not** committed. Copy the example file and fill it in:
 
 ```bash
-cp service/.env.example service/.env    # fill in LongCat LLM credentials
-cp .env.example .env                    # optional compose overrides
-docker compose up --build
+cd service
+cp .env.example .env      # already present locally? edit the existing .env
 ```
 
-- Service API: <http://localhost:8000> (docs at `/docs`)
+`service/.env` is supplied to the service container through `env_file`. The
+important keys:
+
+| Key | Example | Notes |
+| --- | --- | --- |
+| `LLM_BASE_URL` | `https://api.longcat.chat/openai/v1` | OpenAI-compatible endpoint, including `/v1` |
+| `LLM_API_KEY` | `<secret>` | Bearer token; never commit it |
+| `LLM_MODEL` | `LongCat-2.5` | Extraction model |
+| `LLM_JUDGE_MODEL` | _(optional)_ | Defaults to `LLM_MODEL` |
+
+Root-level `.env` (optional) only controls compose port mapping and the browser
+API base URL (`NEXT_PUBLIC_SERVICE_API_BASE_URL`). Copy `.env.example` if you
+need to change them. Both `.env` files are git-ignored.
+
+### 2. Build and start
+
+```bash
+docker compose up --build --detach
+```
+
+- Service API: <http://localhost:8000>
+- Interactive API docs (Swagger UI): <http://localhost:8000/docs>
+- OpenAPI schema: <http://localhost:8000/openapi.json> · ReDoc: <http://localhost:8000/redoc>
 - Web app: <http://localhost:3000>
 
-Both run as separate containers and communicate over a private Docker network.
+`./data` is mounted read-only into the service; uploaded files are processed in
+a named volume and deleted after each request. Stop with `docker compose down`.
+
+> If C: space is tight, Docker Desktop's disk image can be moved to D: —
+> Settings → Resources → Advanced → *Disk image location*. In this environment
+> the data disk lives at `D:\DockerData\wsl`.
 
 ## Quick start (local development)
 
@@ -64,6 +97,8 @@ cd web && npm install && npm run dev
 | [`web/HANDOVER.md`](web/HANDOVER.md) | Front-end progress tracker |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | System and pipeline design |
 | [`docs/CARESPAN_MAPPING.md`](docs/CARESPAN_MAPPING.md) | Field-level mapping and API reference |
+| [`docs/API.md`](docs/API.md) | REST API reference and Swagger UI usage |
+| [`LICENSE`](LICENSE) | Copyright and licensing (CareTech Digital) |
 
 ## Sample data
 
@@ -82,9 +117,13 @@ note, all with a live LongCat judge. Free-form text is an API call
 (`POST /api/v1/ingest/text`), not a file upload.
 
 The web application (**CareTech Digital Laboratory Document Scanner**) offers two
-menus — *Upload file* and *Freeform text* — and renders results with judge
-confidence, Presidio-redacted fields, and source highlighting: bounding-box
-overlays on scanned pages (click a value to pan to it) and citation highlights in
-free-form text.
-The front-end remains an empty Next.js scaffold awaiting requirements.
-See [`HANDOVER.md`](HANDOVER.md).
+menus — *Upload file* and *Freeform text* — and renders results with per-value,
+color-coded confidence, Presidio-redacted fields, a scan progress indicator,
+and opt-in source highlighting (bounding boxes on scans appear when a value is
+clicked; citations highlight for free text). See [`HANDOVER.md`](HANDOVER.md).
+
+## License
+
+Copyright © 2026 **CareTech Digital**. All rights reserved. This project is the
+intellectual property of CareTech Digital and was authored by
+**Harley Dangan** <harley.dangan@caretech.asia>. See [`LICENSE`](LICENSE).
