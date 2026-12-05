@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
+from tdmc_labs.api.app import create_app
+from tdmc_labs.config import Settings
 from tdmc_labs.redaction import redact_json, redact_text
 
 
@@ -75,6 +77,17 @@ def test_custom_sensitive_keys() -> None:
     )
     assert set(redacted["note"]) == {"*"}
     assert redacted["public"] == "open"
+
+
+def test_redaction_disabled_by_default() -> None:
+    """PII_REDACTION defaults to 0: the endpoint returns data unchanged."""
+    app = create_app(Settings(environment="test", llm_base_url="", llm_api_key=""))
+    with TestClient(app) as test_client:
+        response = test_client.post(
+            "/api/v1/redact", json={"payload": {"fname": "HARLEY DANGAN"}}
+        )
+    assert response.status_code == 200
+    assert response.json()["fname"] == "HARLEY DANGAN"
 
 
 def test_redact_endpoint(client: TestClient) -> None:

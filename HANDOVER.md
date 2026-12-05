@@ -44,6 +44,11 @@ Progress tracker for the whole platform. Project-level detail:
   (health, Presidio redaction, logo, freeform ingestion).
 - API documentation: Swagger UI at `/docs`, ReDoc at `/redoc`, schema at
   `/openapi.json` (details in `docs/API.md`).
+- `GET /api/v1/carespan/schema` exposes the CareSpan contract derived from the v1
+  PDF (endpoints, patient/record fields, enums, envelopes) for future posting.
+- License audit completed: no GPL-family dependencies; MPL-2.0 components are
+  unmodified; SciPy's embedded GCC runtime is covered by its exception. See
+  `THIRD_PARTY_NOTICES.md`.
 - Container/secret setup instructions live in the root `README.md`
   ("Running the containers"); `LICENSE` records CareTech Digital ownership.
 - Docker Desktop's WSL data disk was relocated to `D:\DockerData` (junction at
@@ -63,6 +68,8 @@ Progress tracker for the whole platform. Project-level detail:
 | 2026-12-05 | Judge measures source fidelity; absent optional fields stay null | Matches real uploads where some fields are never supplied |
 | 2026-12-05 | Highlight coordinates come only from Docling's OCR cells | A second OCR engine would break extraction/highlight integrity |
 | 2026-12-05 | Display PII redacted server-side (Presidio + asterisks, forced sensitive keys) | NER misses ALL-CAPS names; raw data never reaches the screen |
+| 2026-12-05 | PII redaction gated by `PII_REDACTION` (default `0`/off) | User-configurable privacy behaviour |
+| 2026-12-05 | Dual LLM wire formats via `LLM_API_FORMAT` (`openai`/`anthropic`) | Same model/key works on LongCat's OpenAI and Anthropic endpoints |
 
 ## 4. Next actions
 

@@ -101,7 +101,8 @@ response instead. Unexpected errors propagate to the `DomainError` handler.
 
 | Variable | Meaning |
 | --- | --- |
-| `LLM_BASE_URL` | OpenAI-compatible base URL including `/v1` |
+| `LLM_API_FORMAT` | `openai` (default) or `anthropic` wire format |
+| `LLM_BASE_URL` | Endpoint base URL including `/v1` |
 | `LLM_API_KEY` | Bearer token |
 | `LLM_MODEL` | Extraction model (default `LongCat-2.5`) |
 | `LLM_JUDGE_MODEL` | Optional override; defaults to `LLM_MODEL` |
@@ -109,6 +110,7 @@ response instead. Unexpected errors propagate to the `DomainError` handler.
 | `MAX_UPLOAD_BYTES` | Upload limit (default 25 MiB) |
 | `UPLOAD_DIR` | Temp upload directory |
 | `CORS_ORIGINS` | Comma-separated browser origins |
+| `PII_REDACTION` | `1` = redact PII for display, `0` = disabled (default) |
 
 ## 7. Known limitations / TODO
 

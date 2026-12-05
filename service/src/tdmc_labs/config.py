@@ -28,7 +28,8 @@ class Settings(BaseSettings):
     api_port: int = 8000
     log_level: str = "INFO"
 
-    # OpenAI-compatible LLM endpoint (LongCat 2.5 by default).
+    # LLM endpoint settings (LongCat 2.5 by default).
+    llm_api_format: str = "openai"  # "openai" | "anthropic"
     llm_base_url: str = ""
     llm_api_key: str = ""
     llm_model: str = "LongCat-2.5"
@@ -41,6 +42,9 @@ class Settings(BaseSettings):
 
     max_upload_bytes: int = 25 * 1024 * 1024
     upload_dir: Path = Path("tmp/uploads")
+
+    # Display-only PII redaction switch: 1 = enabled, 0 = disabled (default).
+    pii_redaction: bool = False
 
     # Comma-separated list in .env, e.g. CORS_ORIGINS=http://localhost:3000
     cors_origins: str = "*"

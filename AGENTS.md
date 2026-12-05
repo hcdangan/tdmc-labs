@@ -42,7 +42,8 @@ Never move or delete another project's files without updating its docs.
 6. **Proprietary work product.** All code, docs and designs are the
    intellectual property of CareTech Digital, authored by Harley Dangan. See
    [`LICENSE`](LICENSE); nothing leaves the organisation without written
-   approval.
+   approval. Keep [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) current
+   when adding dependencies (no GPL-family additions).
 
 ## 4. Standard commands
 

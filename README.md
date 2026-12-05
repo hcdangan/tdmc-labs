@@ -48,10 +48,14 @@ important keys:
 
 | Key | Example | Notes |
 | --- | --- | --- |
-| `LLM_BASE_URL` | `https://api.longcat.chat/openai/v1` | OpenAI-compatible endpoint, including `/v1` |
+| `LLM_API_FORMAT` | `openai` | Wire format: `openai` (default) or `anthropic` |
+| `LLM_BASE_URL` | `https://api.longcat.chat/openai/v1` | Endpoint base URL, including `/v1` (`…/openai/v1` or `https://api.longcat.ai/anthropic/v1`) |
 | `LLM_API_KEY` | `<secret>` | Bearer token; never commit it |
 | `LLM_MODEL` | `LongCat-2.5` | Extraction model |
 | `LLM_JUDGE_MODEL` | _(optional)_ | Defaults to `LLM_MODEL` |
+
+Display-side PII redaction is controlled by `PII_REDACTION` in `service/.env`:
+`1` enables Presidio masking, `0` (the default) leaves values unredacted.
 
 Root-level `.env` (optional) only controls compose port mapping and the browser
 API base URL (`NEXT_PUBLIC_SERVICE_API_BASE_URL`). Copy `.env.example` if you
@@ -127,3 +131,9 @@ clicked; citations highlight for free text). See [`HANDOVER.md`](HANDOVER.md).
 Copyright © 2026 **CareTech Digital**. All rights reserved. This project is the
 intellectual property of CareTech Digital and was authored by
 **Harley Dangan** <harley.dangan@caretech.asia>. See [`LICENSE`](LICENSE).
+
+Bundled third-party components keep their own licenses; the full inventory and
+copyleft review live in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+Audit summary: no GPL/AGPL/LGPL dependencies; three unmodified MPL-2.0
+components (certifi, orjson, tqdm); SciPy's embedded GCC runtime is covered by
+the GCC Runtime Library Exception.

@@ -80,6 +80,23 @@ curl -X POST http://localhost:8000/api/v1/redact \
 `{"payload": ..., "sensitive_keys": [...]}` overrides the default sensitive-key
 list. This endpoint is display-only; it never mutates stored results.
 
+> Redaction is **disabled by default**. Set `PII_REDACTION=1` in `service/.env`
+> to enable it; with `PII_REDACTION=0` this endpoint returns the payload
+> unchanged.
+
+### `GET /api/v1/carespan/schema`
+
+Returns the machine-readable shape of the **CareSpan DB Service API** as
+documented in `docs/CareSpan_DB_Service_API_Documentation_v1.pdf`: environments,
+all seven documented endpoints (method, path, parameters, request/response
+examples), the `PatientRecord` and `Record` field lists with types/enums, the
+`{count, success, data}` envelope and pagination metadata. This is the intended
+contract for future outbound posting to CareSpan.
+
+```bash
+curl http://localhost:8000/api/v1/carespan/schema
+```
+
 ## Authentication & secrets
 
 There is no API authentication. LLM credentials come from `service/.env`

@@ -1,14 +1,39 @@
 Copyright © 2026 CareTech Digital. All Rights Reserved.
 
-This software, its source code, documentation, designs, and related assets
-(collectively, the "Work") are the intellectual property of CareTech Digital.
+This software, its source code, documentation, designs, and related assets —
+excluding third-party components explicitly identified below — (collectively,
+the "Work") are the intellectual property of CareTech Digital.
 
 Primary author: Harley Dangan <harley.dangan@caretech.asia>
 
-The Work is confidential and proprietary. Unauthorized copying, modification,
-distribution, public display, or commercial use, in whole or in part, is
-strictly prohibited without prior written consent from CareTech Digital.
+1. SCOPE
+   This proprietary notice applies only to the original Work authored for
+   CareTech Digital. It does not re-license, override, or extend to any
+   third-party software that the Work bundles, links against, or depends on.
 
-No license, express or implied, is granted to any third party except under a
-separate written agreement executed by an authorized representative of
-CareTech Digital.
+2. THIRD-PARTY COMPONENTS
+   The Work includes third-party open-source and commercial components, each
+   retaining its own license. A complete inventory with reported licenses is
+   maintained in THIRD_PARTY_NOTICES.md and must accompany any distribution.
+
+3. COPYLEFT STATUS
+   - No GPL, AGPL or LGPL component is used directly by the Work.
+   - Three components are distributed under MPL-2.0 (weak, file-level
+     copyleft): certifi, orjson and tqdm. They are used unmodified; the MPL
+     requires those files to remain under the MPL with this notice, which is
+     satisfied by THIRD_PARTY_NOTICES.md.
+   - scipy's binary wheel embeds the GCC runtime (libgfortran,
+     GPL-3.0-or-later WITH GCC Runtime Library Exception 3.1) and OpenBLAS /
+     LAPACK (BSD variants). The GCC exception permits combining and conveying
+     independent modules under terms of your choice; no GPL-covered code is
+     modified or redistributed in source form.
+
+4. CONFIDENTIALITY
+   The Work is confidential and proprietary. Unauthorized copying, modification,
+   distribution, public display, or commercial use, in whole or in part, is
+   strictly prohibited without prior written consent from CareTech Digital.
+
+5. NO LICENSE GRANTED
+   No license, express or implied, is granted to any third party except under a
+   separate written agreement executed by an authorized representative of
+   CareTech Digital.

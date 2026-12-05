@@ -33,7 +33,8 @@ docker compose up --build
 
 | Variable | Description |
 | --- | --- |
-| `LLM_BASE_URL` | OpenAI-compatible base URL, including `/v1`. |
+| `LLM_API_FORMAT` | `openai` (default) or `anthropic`. |
+| `LLM_BASE_URL` | Endpoint base URL, including `/v1` (e.g. `https://api.longcat.chat/openai/v1` or `https://api.longcat.ai/anthropic/v1`). |
 | `LLM_API_KEY` | API key for the endpoint. |
 | `LLM_MODEL` | Extraction model (default `LongCat-2.5`). |
 | `LLM_JUDGE_MODEL` | Optional judge override; falls back to `LLM_MODEL`. |
@@ -41,6 +42,7 @@ docker compose up --build
 | `MAX_UPLOAD_BYTES` | Upload size limit (default 25 MiB). |
 | `UPLOAD_DIR` | Temporary upload directory. |
 | `CORS_ORIGINS` | Comma-separated allowed origins for the web app. |
+| `PII_REDACTION` | `1` enables display-side PII redaction, `0` disables it (**default `0`**). |
 
 See `.env.example` for the full list.
 
@@ -53,6 +55,7 @@ See `.env.example` for the full list.
 | `POST` | `/api/v1/ingest` | Upload one binary document (`multipart/form-data`, field `file`). |
 | `POST` | `/api/v1/ingest/text` | Submit free-form clinical text (`{"text": "..."}`). Not a file upload. |
 | `POST` | `/api/v1/redact` | Redact PII in a JSON payload (Microsoft Presidio → asterisks). Used for display only. |
+| `GET` | `/api/v1/carespan/schema` | Machine-readable CareSpan DB Service API shape (from the v1 documentation). |
 
 ### Example
 

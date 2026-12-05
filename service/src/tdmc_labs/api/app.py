@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from tdmc_labs import __version__
-from tdmc_labs.api.routes import health, ingest, redact
+from tdmc_labs.api.routes import carespan, health, ingest, redact
 from tdmc_labs.config import Settings, get_settings
 from tdmc_labs.core.errors import DomainError
 from tdmc_labs.core.logging import configure_logging
@@ -53,6 +53,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     "Display-only PII redaction (Microsoft Presidio → asterisks)."
                 ),
             },
+            {
+                "name": "carespan",
+                "description": (
+                    "Machine-readable CareSpan DB Service API contract (from the "
+                    "v1 documentation) for future outbound posting."
+                ),
+            },
         ],
         swagger_ui_parameters={
             "docExpansion": "none",
@@ -73,6 +80,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(health.router)
     application.include_router(ingest.router)
     application.include_router(redact.router)
+    application.include_router(carespan.router)
 
     @application.exception_handler(DomainError)
     async def handle_domain_error(request: Request, exc: DomainError) -> JSONResponse:

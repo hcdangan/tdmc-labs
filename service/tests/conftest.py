@@ -27,6 +27,8 @@ def settings(tmp_path: Path) -> Settings:
         llm_base_url="",
         llm_api_key="",
         upload_dir=tmp_path / "uploads",
+        # Exercise redaction in API tests explicitly; production default is off.
+        pii_redaction=True,
     )
 
 

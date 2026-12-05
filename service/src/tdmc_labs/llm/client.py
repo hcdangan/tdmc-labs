@@ -1,7 +1,8 @@
-"""Thin async client for OpenAI-compatible chat-completions endpoints.
+"""Async chat client supporting OpenAI-compatible and Anthropic wire formats.
 
-Keeping this dependency-free (httpx only) means any compatible provider works —
-including LongCat 2.5 behind a custom ``LLM_BASE_URL``.
+``LLM_API_FORMAT=openai`` (default) uses ``<base_url>/chat/completions``.
+``LLM_API_FORMAT=anthropic`` uses ``<base_url>/messages`` with Anthropic
+headers and the ``x-api-key`` authentication scheme.
 """
 
 from __future__ import annotations
@@ -15,34 +16,29 @@ import httpx
 from tdmc_labs.config import Settings
 from tdmc_labs.core.errors import LLMError
 
+ANTHROPIC_VERSION = "2023-06-01"
+
 
 class LLMClient:
-    """Minimal chat-completions client with JSON-mode helpers."""
+    """Minimal chat client with JSON-mode helpers."""
 
     def __init__(self, settings: Settings, model: str | None = None) -> None:
         self._settings = settings
         self.model = model or settings.llm_model
+        self.api_format = (settings.llm_api_format or "openai").strip().lower()
 
     @property
-    def _url(self) -> str:
-        base = self._settings.llm_base_url.rstrip("/")
-        return f"{base}/chat/completions"
+    def _base_url(self) -> str:
+        return self._settings.llm_base_url.rstrip("/")
 
-    @property
-    def _headers(self) -> dict[str, str]:
-        return {
+    def _openai_request(
+        self, system: str, user: str
+    ) -> tuple[str, dict[str, str], dict[str, Any]]:
+        url = f"{self._base_url}/chat/completions"
+        headers = {
             "Authorization": f"Bearer {self._settings.llm_api_key}",
             "Content-Type": "application/json",
         }
-
-    async def complete_json(self, system: str, user: str) -> dict[str, Any]:
-        """Send a chat completion request and parse a JSON object response."""
-        if not self._settings.llm_configured:
-            raise LLMError(
-                "LLM is not configured. Set LLM_BASE_URL and LLM_API_KEY in the service .env.",
-                details={"model": self.model},
-            )
-
         payload: dict[str, Any] = {
             "model": self.model,
             "messages": [
@@ -52,21 +48,73 @@ class LLMClient:
             "temperature": self._settings.llm_temperature,
             "response_format": {"type": "json_object"},
         }
+        return url, headers, payload
+
+    def _anthropic_request(
+        self, system: str, user: str
+    ) -> tuple[str, dict[str, str], dict[str, Any]]:
+        url = f"{self._base_url}/messages"
+        headers = {
+            "x-api-key": self._settings.llm_api_key,
+            "anthropic-version": ANTHROPIC_VERSION,
+            "Content-Type": "application/json",
+        }
+        payload: dict[str, Any] = {
+            "model": self.model,
+            "max_tokens": 4096,
+            "messages": [{"role": "user", "content": user}],
+            "temperature": self._settings.llm_temperature,
+        }
+        if system.strip():
+            payload["system"] = system
+        return url, headers, payload
+
+    async def complete_json(self, system: str, user: str) -> dict[str, Any]:
+        """Send a chat completion request and parse a JSON object response."""
+        if not self._settings.llm_configured:
+            raise LLMError(
+                "LLM is not configured. Set LLM_BASE_URL and LLM_API_KEY in the service .env.",
+                details={"model": self.model},
+            )
+        if self.api_format not in {"openai", "anthropic"}:
+            raise LLMError(
+                f"Unsupported LLM_API_FORMAT '{self.api_format}'. Use 'openai' or 'anthropic'.",
+                details={"model": self.model},
+            )
+
+        if self.api_format == "anthropic":
+            url, headers, payload = self._anthropic_request(system, user)
+        else:
+            url, headers, payload = self._openai_request(system, user)
 
         try:
             async with httpx.AsyncClient(
                 timeout=self._settings.llm_timeout_seconds,
                 follow_redirects=True,
             ) as client:
-                response = await client.post(self._url, headers=self._headers, json=payload)
+                response = await client.post(url, headers=headers, json=payload)
                 response.raise_for_status()
-                content = response.json()["choices"][0]["message"]["content"]
+                data = response.json()
+                if self.api_format == "anthropic":
+                    # Some providers prepend non-text blocks (e.g. "thinking").
+                    parts = [
+                        block.get("text")
+                        for block in data["content"]
+                        if isinstance(block, dict) and isinstance(block.get("text"), str)
+                    ]
+                    if not parts:
+                        raise LLMError(
+                            f"Unexpected LLM response shape: {sorted(data.keys())}"
+                        )
+                    content = "\n".join(parts)
+                else:
+                    content = data["choices"][0]["message"]["content"]
         except httpx.HTTPError as exc:
             detail = str(exc) or exc.__class__.__name__
             raise LLMError(
                 f"LLM request failed: {detail}", details={"model": self.model}
             ) from exc
-        except (KeyError, IndexError, ValueError) as exc:
+        except (KeyError, IndexError, TypeError, ValueError) as exc:
             raise LLMError(f"Unexpected LLM response shape: {exc}") from exc
 
         return self._parse_json(content)
